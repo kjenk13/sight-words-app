@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sight Words</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      text-align: center;
+      background: linear-gradient(180deg, #f7f2ff, #eef7ff);
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    }
+
+    h1 {
+      font-size: 42px;
+      margin: 20px 0 10px;
+    }
+
+    .read-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: #ff5ca8;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: none;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      z-index: 10;
+    }
+
+    .read-btn svg {
+      width: 26px;
+      height: 26px;
+      fill: white;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      max-width: 720px;
+      margin: 25px auto;
+    }
+
+    .word-button {
+      font-size: 54px;
+      padding: 48px 20px;
+      border-radius: 30px;
+      border: none;
+      background: white;
+      color: #222;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.14);
+      font-weight: 600;
+    }
+
+    .word-button:active,
+    .btn:active,
+    .read-btn:active {
+      transform: scale(0.96);
+    }
+
+    .controls {
+      margin-top: 18px;
+    }
+
+    .btn {
+      font-size: 20px;
+      padding: 16px 24px;
+      border-radius: 18px;
+      border: none;
+      color: white;
+      font-weight: 700;
+      margin: 7px;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn svg {
+      width: 21px;
+      height: 21px;
+      fill: white;
+    }
+
+    .shuffle { background: #ff9f43; }
+    .parent { background: #6b5cff; }
+    .random { background: #00bfa6; }
+    .clear { background: #e74c3c; }
+    .back { background: #777; }
+
+    #parentMode {
+      display: none;
+      background: white;
+      padding: 22px;
+      border-radius: 24px;
+      max-width: 850px;
+      margin: 20px auto;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    #parentMode h2 {
+      font-size: 32px;
+      margin-top: 5px;
+    }
+
+    #parentMode h3 {
+      margin-top: 24px;
+      font-size: 24px;
+      text-align: left;
+    }
+
+    .word-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 23px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .word-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-transform: lowercase;
+    }
+
+    input[type="checkbox"] {
+      transform: scale(1.55);
+      accent-color: #6b5cff;
+    }
+
+    .mastered-btn,
+    .working-btn {
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 12px;
+    }
+
+    .mastered-btn { background: #2ecc71; }
+    .working-btn { background: #3498db; }
+
+    #feedback {
+      display: none;
+      position: fixed;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 130px;
+      z-index: 99;
+      background: rgba(255,255,255,0.9);
+      border-radius: 40px;
+      padding: 20px 40px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.18);
+    }
+
+    .empty-message {
+      font-size: 26px;
+      background: white;
+      padding: 35px;
+      border-radius: 24px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+      grid-column: span 2;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="feedback"></div>
+
+<h1>Sight Words</h1>
+
+<div id="kidMode">
+  <button class="read-btn" onclick="startQuiz()">
+    <svg viewBox="0 0 24 24">
+      <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.42 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.3 6-6.72h-1.7z"/>
+    </svg>
+    Read
+  </button>
+
+  <div class="grid" id="wordGrid"></div>
+
+  <div class="controls">
+    <button class="btn shuffle" onclick="shuffleWords()">
+      <svg viewBox="0 0 24 24">
+        <path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.18 1.42-1.42zM14.5 4l2.04 2.04-9.13 9.13L4 11.76l-1.41 1.41 4.82 4.83L18 7.45 20.55 10H22V4h-7.5zm2.04 13.96L14.5 20H22v-6h-1.45l-2.55 2.55-3.13-3.13-1.42 1.42 3.09 3.12z"/>
+      </svg>
+      Shuffle
+    </button>
+
+    <button class="btn parent" onclick="showParentMode()">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 1a5 5 0 0 0-5 5v3H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V11c0-1.1-.9-2-2-2h-1V6a5 5 0 0 0-5-5zm-3 8V6a3 3 0 0 1 6 0v3H9zm3 9.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+      </svg>
+      Parent
+    </button>
+  </div>
+</div>
+
+<div id="parentMode">
+  <h2>Parent Mode</h2>
+
+  <button class="btn back" onclick="backToKidMode()">Back</button>
+  <button class="btn random" onclick="selectRandomSix()">Random 6</button>
+  <button class="btn clear" onclick="clearSelections()">Clear</button>
+
+  <div id="wordChecklist"></div>
+
+  <button class="btn parent" onclick="saveAndReturn()">Save</button>
+</div>
+
+<script>
+const defaultWords = [
+  "all","mob","but","my","rob","she","by","fog","dog","or","hop","box",
+  "he","pot","fox","do","top","hot","it","did","not","at","yes","on",
+  "fit","look","bit","bat","me","can","sat","the","get","cat","go","you",
+  "hat","to","and","mat","no","are","hit","for","sit","was","is",
+  "this","that","them","they","then","some","with","what"
+];
+
+let savedWords = JSON.parse(localStorage.getItem("words"));
+let words = savedWords && Array.isArray(savedWords) && savedWords.length
+  ? savedWords
+  : defaultWords.map((word, index) => ({
+      text: word,
+      status: "working",
+      selected: index < 6
+    }));
+
+defaultWords.forEach(defaultWord => {
+  if (!words.some(w => w.text === defaultWord)) {
+    words.push({
+      text: defaultWord,
+      status: "working",
+      selected: false
+    });
+  }
+});
+
+words.forEach(word => {
+  if (!word.status) word.status = "working";
+  if (word.selected === undefined) word.selected = false;
+});
+
+let currentSixWords = [];
+let quizWord = null;
+
+function speak(word) {
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(word);
+  speech.rate = 0.65;
+  speech.pitch = 0.6;
+  speech.volume = 1;
+  speech.lang = "en-US";
+
+  speechSynthesis.speak(speech);
+}
+
+function getSelected() {
+  return words.filter(w => w.status === "working" && w.selected).slice(0, 6);
+}
+
+function renderWords() {
+  currentSixWords = getSelected();
+  wordGrid.innerHTML = "";
+
+  if (currentSixWords.length === 0) {
+    wordGrid.innerHTML = '<div class="empty-message">Choose words in Parent Mode.</div>';
+    return;
+  }
+
+  currentSixWords.forEach(word => {
+    const button = document.createElement("button");
+    button.className = "word-button";
+    button.textContent = word.text;
+    button.onclick = () => handleWordTap(word.text);
+    wordGrid.appendChild(button);
+  });
+}
+
+function handleWordTap(wordText) {
+  if (quizWord) {
+    if (wordText === quizWord) {
+      showFeedback("⭐");
+      quizWord = null;
+    } else {
+      showFeedback("✕");
+      setTimeout(() => speak(quizWord), 500);
+    }
+  } else {
+    speak(wordText);
+  }
+}
+
+function startQuiz() {
+  const selectedWords = getSelected();
+
+  if (selectedWords.length === 0) return;
+
+  if (!quizWord) {
+    const randomIndex = Math.floor(Math.random() * selectedWords.length);
+    quizWord = selectedWords[randomIndex].text;
+  }
+
+  speak(quizWord);
+}
+
+function showFeedback(symbol) {
+  feedback.textContent = symbol;
+  feedback.style.display = "block";
+
+  setTimeout(() => {
+    feedback.style.display = "none";
+  }, 500);
+}
+
+function shuffleWords() {
+  const selectedWords = getSelected();
+  currentSixWords = selectedWords.sort(() => 0.5 - Math.random());
+
+  wordGrid.innerHTML = "";
+
+  currentSixWords.forEach(word => {
+    const button = document.createElement("button");
+    button.className = "word-button";
+    button.textContent = word.text;
+    button.onclick = () => handleWordTap(word.text);
+    wordGrid.appendChild(button);
+  });
+
+  quizWord = null;
+}
+
+function showParentMode() {
+  if (prompt("Enter parent password:") === "0000") {
+    quizWord = null;
+    kidMode.style.display = "none";
+    parentMode.style.display = "block";
+    renderChecklist();
+  }
+}
+
+function backToKidMode() {
+  localStorage.setItem("words", JSON.stringify(words));
+  parentMode.style.display = "none";
+  kidMode.style.display = "block";
+  renderWords();
+}
+
+function renderChecklist() {
+  const selectedCount = getSelected().length;
+  wordChecklist.innerHTML = `<h3>Working On (${selectedCount}/6 selected)</h3>`;
+
+  words.forEach((word, index) => {
+    if (word.status === "working") {
+      wordChecklist.innerHTML += `
+        <div class="word-row">
+          <div class="word-left">
+            <input type="checkbox" ${word.selected ? "checked" : ""} onchange="toggleWord(${index})">
+            <span>${word.text}</span>
+          </div>
+          <button class="mastered-btn" onclick="markMastered(${index})">Mastered</button>
+        </div>
+      `;
+    }
+  });
+
+  wordChecklist.innerHTML += "<h3>Mastered</h3>";
+
+  words.forEach((word, index) => {
+    if (word.status === "mastered") {
+      wordChecklist.innerHTML += `
+        <div class="word-row">
+          <span>${word.text}</span>
+          <button class="working-btn" onclick="markWorking(${index})">Move Back</button>
+        </div>
+      `;
+    }
+  });
+}
+
+function toggleWord(index) {
+  const selectedCount = getSelected().length;
+
+  if (!words[index].selected && selectedCount >= 6) {
+    alert("You can only select 6 words at a time.");
+    renderChecklist();
+    return;
+  }
+
+  words[index].selected = !words[index].selected;
+  localStorage.setItem("words", JSON.stringify(words));
+  renderChecklist();
+}
+
+function selectRandomSix() {
+  words.forEach(word => {
+    if (word.status === "working") {
+      word.selected = false;
+    }
+  });
+
+  words
+    .filter(word => word.status === "working")
+    .sort(() => 0.5 - Math.random())
+    .slice(0, 6)
+    .forEach(word => {
+      word.selected = true;
+    });
+
+  localStorage.setItem("words", JSON.stringify(words));
+  renderChecklist();
+}
+
+function clearSelections() {
+  words.forEach(word => {
+    if (word.status === "working") {
+      word.selected = false;
+    }
+  });
+
+  localStorage.setItem("words", JSON.stringify(words));
+  renderChecklist();
+}
+
+function markMastered(index) {
+  words[index].status = "mastered";
+  words[index].selected = false;
+  localStorage.setItem("words", JSON.stringify(words));
+  renderChecklist();
+}
+
+function markWorking(index) {
+  words[index].status = "working";
+  words[index].selected = getSelected().length < 6;
+  localStorage.setItem("words", JSON.stringify(words));
+  renderChecklist();
+}
+
+function saveAndReturn() {
+  localStorage.setItem("words", JSON.stringify(words));
+  parentMode.style.display = "none";
+  kidMode.style.display = "block";
+  renderWords();
+}
+
+renderWords();
+</script>
+
+</body>
+</html>
